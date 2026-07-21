@@ -349,7 +349,7 @@ function generateGoEncoder(): string {
     w.push();
     w.write('"fmt"');
     w.write("");
-    w.write('"github.com/microsoft/typescript-go/internal/ast"');
+    w.write('"github.com/Forge-AI/sand-typescript-go/public/ast"');
     w.pop();
     w.write(")");
     w.write("");
@@ -596,7 +596,7 @@ function generateGoDecoder(): string {
     w.push();
     w.write('"fmt"');
     w.write("");
-    w.write('"github.com/microsoft/typescript-go/internal/ast"');
+    w.write('"github.com/Forge-AI/sand-typescript-go/public/ast"');
     w.pop();
     w.write(")");
     w.write("");
@@ -2000,14 +2000,14 @@ export default function main() {
 
     const goEncoder = generateGoEncoder();
     writeAndFormat(
-        path.join(ROOT, "internal/api/encoder/encoder_generated.go"),
+        path.join(ROOT, "public/api/encoder/encoder_generated.go"),
         goEncoder + "\n",
         "dprint fmt",
     );
 
     const goDecoder = generateGoDecoder();
     writeAndFormat(
-        path.join(ROOT, "internal/api/encoder/decoder_generated.go"),
+        path.join(ROOT, "public/api/encoder/decoder_generated.go"),
         goDecoder + "\n",
         "dprint fmt",
     );

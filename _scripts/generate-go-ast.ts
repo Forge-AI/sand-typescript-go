@@ -128,7 +128,7 @@ function generateHeader(w: CodeWriter) {
     w.push();
     w.write('"sync/atomic"');
     w.write("");
-    w.write('"github.com/microsoft/typescript-go/internal/core"');
+    w.write('"github.com/Forge-AI/sand-typescript-go/public/core"');
     w.pop();
     w.write(")");
     w.write("");
@@ -1015,11 +1015,11 @@ export default function main() {
     console.log("Generating Go AST code...");
 
     const code = generate();
-    const outPath = path.join(ROOT, "internal/ast/ast_generated.go");
+    const outPath = path.join(ROOT, "public/ast/ast_generated.go");
     writeAndFormat(outPath, code + "\n");
 
     const kindCode = generateKind();
-    const kindOutPath = path.join(ROOT, "internal/ast/kind_generated.go");
+    const kindOutPath = path.join(ROOT, "public/ast/kind_generated.go");
     writeAndFormat(kindOutPath, kindCode + "\n");
 }
 

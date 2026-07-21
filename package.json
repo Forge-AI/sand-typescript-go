@@ -32,9 +32,9 @@
         "api:build": "npm run -w @typescript/api build",
         "extension:build": "npm run -w _extension build",
         "extension:watch": "npm run -w _extension watch",
-        "convertfourslash": "node --experimental-strip-types --no-warnings internal/fourslash/_scripts/convertFourslash.mts",
-        "updatefailing": "node --experimental-strip-types --no-warnings internal/fourslash/_scripts/updateFailing.mts",
-        "makemanual": "node --experimental-strip-types --no-warnings internal/fourslash/_scripts/makeManual.mts"
+        "convertfourslash": "node --experimental-strip-types --no-warnings public/fourslash/_scripts/convertFourslash.mts",
+        "updatefailing": "node --experimental-strip-types --no-warnings public/fourslash/_scripts/updateFailing.mts",
+        "makemanual": "node --experimental-strip-types --no-warnings public/fourslash/_scripts/makeManual.mts"
     },
     "workspaces": [
         "./_extension",

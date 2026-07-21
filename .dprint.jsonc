@@ -39,7 +39,7 @@
     },
     "gofumpt": {
         "langVersion": "go1.26",
-        "modulePath": "github.com/microsoft/typescript-go"
+        "modulePath": "github.com/Forge-AI/sand-typescript-go"
     },
     "excludes": [
         "**/.git",
@@ -48,9 +48,9 @@
         "**/testdata",
         "_extension/l10n/**",
         "_submodules/**",
-        "internal/bundled/libs/**",
-        "internal/lsp/lsproto/_generate/*.json",
-        "internal/lsp/lsproto/_generate/metaModelSchema.mts",
+        "public/bundled/libs/**",
+        "public/lsp/lsproto/_generate/*.json",
+        "public/lsp/lsproto/_generate/metaModelSchema.mts",
         // Needs to be LF to have a working shebang.
         "_packages/native-preview/bin/tsgo",
         "_packages/native-preview/vendor/**"

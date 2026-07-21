@@ -176,7 +176,7 @@ function isInstalled(tool) {
 
 const builtLocal = "./built/local";
 
-const libsDir = "./internal/bundled/libs";
+const libsDir = "./public/bundled/libs";
 const libsRegexp = /(?:^|[\\/])internal[\\/]bundled[\\/]libs[\\/]/;
 
 /**
@@ -206,7 +206,7 @@ export const lib = task({
 function getReleaseBuildFlags(versionOverride) {
     let ldflags = "-ldflags=-s -w";
     if (versionOverride) {
-        ldflags += ` -X github.com/microsoft/typescript-go/internal/core.version=${versionOverride}`;
+        ldflags += ` -X github.com/Forge-AI/sand-typescript-go/public/core.version=${versionOverride}`;
     }
     return ["-trimpath", ldflags];
 }
@@ -328,29 +328,29 @@ export const generateExtension = task({
 
 /** @type {EnumDef[]} */
 const enumDefs = [
-    { name: "SymbolFlags", goPrefix: "SymbolFlags", goFile: "internal/ast/symbolflags.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "TypeFlags", goPrefix: "TypeFlags", goFile: "internal/checker/types.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "ObjectFlags", goPrefix: "ObjectFlags", goFile: "internal/checker/types.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "SignatureFlags", goPrefix: "SignatureFlags", goFile: "internal/checker/types.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "SignatureKind", goPrefix: "SignatureKind", goFile: "internal/checker/types.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "ElementFlags", goPrefix: "ElementFlags", goFile: "internal/checker/types.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "TypePredicateKind", goPrefix: "TypePredicateKind", goFile: "internal/checker/types.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "DiagnosticCategory", goPrefix: "Category", goFile: "internal/diagnostics/diagnostics.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "SyntaxKind", goPrefix: "Kind", goFile: "internal/ast/kind_generated.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "NodeFlags", goPrefix: "NodeFlags", goFile: "internal/ast/nodeflags.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "OuterExpressionKinds", goPrefix: "OEK", goFile: "internal/ast/utilities.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "ModifierFlags", goPrefix: "ModifierFlags", goFile: "internal/ast/modifierflags.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "ModuleKind", goPrefix: "ModuleKind", goFile: "internal/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "ModuleResolutionKind", goPrefix: "ModuleResolutionKind", goFile: "internal/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "ModuleDetectionKind", goPrefix: "ModuleDetectionKind", goFile: "internal/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "NewLineKind", goPrefix: "NewLineKind", goFile: "internal/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "JsxEmit", goPrefix: "JsxEmit", goFile: "internal/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "TokenFlags", goPrefix: "TokenFlags", goFile: "internal/ast/tokenflags.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "NodeBuilderFlags", goPrefix: "Flags", goFile: "internal/nodebuilder/types.go", outDir: "_packages/native-preview/src/enums" },
-    { name: "CompletionItemKind", goPrefix: "CompletionItemKind", goFile: "internal/lsp/lsproto/lsp_generated.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "SymbolFlags", goPrefix: "SymbolFlags", goFile: "public/ast/symbolflags.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "TypeFlags", goPrefix: "TypeFlags", goFile: "public/checker/types.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "ObjectFlags", goPrefix: "ObjectFlags", goFile: "public/checker/types.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "SignatureFlags", goPrefix: "SignatureFlags", goFile: "public/checker/types.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "SignatureKind", goPrefix: "SignatureKind", goFile: "public/checker/types.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "ElementFlags", goPrefix: "ElementFlags", goFile: "public/checker/types.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "TypePredicateKind", goPrefix: "TypePredicateKind", goFile: "public/checker/types.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "DiagnosticCategory", goPrefix: "Category", goFile: "public/diagnostics/diagnostics.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "SyntaxKind", goPrefix: "Kind", goFile: "public/ast/kind_generated.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "NodeFlags", goPrefix: "NodeFlags", goFile: "public/ast/nodeflags.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "OuterExpressionKinds", goPrefix: "OEK", goFile: "public/ast/utilities.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "ModifierFlags", goPrefix: "ModifierFlags", goFile: "public/ast/modifierflags.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "ModuleKind", goPrefix: "ModuleKind", goFile: "public/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "ModuleResolutionKind", goPrefix: "ModuleResolutionKind", goFile: "public/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "ModuleDetectionKind", goPrefix: "ModuleDetectionKind", goFile: "public/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "NewLineKind", goPrefix: "NewLineKind", goFile: "public/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "JsxEmit", goPrefix: "JsxEmit", goFile: "public/core/compileroptions.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "TokenFlags", goPrefix: "TokenFlags", goFile: "public/ast/tokenflags.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "NodeBuilderFlags", goPrefix: "Flags", goFile: "public/nodebuilder/types.go", outDir: "_packages/native-preview/src/enums" },
+    { name: "CompletionItemKind", goPrefix: "CompletionItemKind", goFile: "public/lsp/lsproto/lsp_generated.go", outDir: "_packages/native-preview/src/enums" },
     // String enum: Go stores internal names with a "\xFE" sentinel prefix, but the escaped
     // form sent over the wire uses "__" (see EscapeSymbolName), so map the sentinel accordingly.
-    { name: "InternalSymbolName", goPrefix: "InternalSymbolName", goFile: "internal/ast/symbol.go", outDir: "_packages/native-preview/src/enums", stringEnum: true, valueReplacements: { InternalSymbolNamePrefix: "__" } },
+    { name: "InternalSymbolName", goPrefix: "InternalSymbolName", goFile: "public/ast/symbol.go", outDir: "_packages/native-preview/src/enums", stringEnum: true, valueReplacements: { InternalSymbolNamePrefix: "__" } },
 ];
 
 /**
@@ -942,8 +942,8 @@ export const checkFormat = task({
 
 const scriptTsconfigs = [
     "./_scripts/tsconfig.json",
-    "./internal/fourslash/_scripts/tsconfig.json",
-    "./internal/lsp/lsproto/_generate/tsconfig.json",
+    "./public/fourslash/_scripts/tsconfig.json",
+    "./public/lsp/lsproto/_generate/tsconfig.json",
 ];
 
 export const checkScripts = task({
@@ -1202,7 +1202,7 @@ const getVersion = memoize(() => {
         return nativePreviewReleaseVersion;
     }
 
-    const f = fs.readFileSync("./internal/core/version.go", "utf8");
+    const f = fs.readFileSync("./public/core/version.go", "utf8");
 
     const match = f.match(/var version\s*=\s*"(\d+\.\d+\.\d+)(-[^"]+)?"/);
     if (!match) {

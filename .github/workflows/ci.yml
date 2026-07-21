@@ -283,8 +283,8 @@ jobs:
       - run: npx hereby generate:ast
       - run: npx hereby generate:vendor
 
-      - run: node --experimental-strip-types ./internal/lsp/lsproto/_generate/fetchModel.mts
-      - run: node --experimental-strip-types ./internal/lsp/lsproto/_generate/generate.mts
+      - run: node --experimental-strip-types ./public/lsp/lsproto/_generate/fetchModel.mts
+      - run: node --experimental-strip-types ./public/lsp/lsproto/_generate/generate.mts
 
       - name: generate files for extension
         run: npx hereby generate:extension

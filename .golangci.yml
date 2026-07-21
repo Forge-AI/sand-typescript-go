@@ -74,9 +74,9 @@ linters:
         main:
           deny:
             - pkg: 'encoding/json$'
-              desc: 'Use "github.com/microsoft/typescript-go/internal/json" instead.'
+              desc: 'Use "github.com/Forge-AI/sand-typescript-go/public/json" instead.'
             - pkg: 'github.com/go-json-experiment/json'
-              desc: 'Use "github.com/microsoft/typescript-go/internal/json" instead.'
+              desc: 'Use "github.com/Forge-AI/sand-typescript-go/public/json" instead.'
 
     forbidigo:
       analyze-types: true
@@ -93,10 +93,10 @@ linters:
 
   exclusions:
     rules:
-      - path: internal/fourslash/tests/gen/
+      - path: public/fourslash/tests/gen/
         linters:
           - misspell
-      - path: 'internal/(repo|testutil|testrunner|vfs|pprof|execute/tsctests|bundled|fswatch|nativepath)|cmd/tsgo'
+      - path: 'public/(repo|testutil|testrunner|vfs|pprof|execute/tsctests|bundled|fswatch|nativepath)|cmd/tsgo'
         text: should likely be used instead
       - path: '(.+)_test\.go$'
         text: should likely be used instead
