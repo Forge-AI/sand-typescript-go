@@ -7,11 +7,11 @@ import (
 	"os"
 	"strings"
 
-	"github.com/microsoft/TypeScript/tsc/internal/api"
-	"github.com/microsoft/TypeScript/tsc/internal/bundled"
-	"github.com/microsoft/TypeScript/tsc/internal/core"
-	"github.com/microsoft/TypeScript/tsc/internal/tspath"
-	"github.com/microsoft/TypeScript/tsc/internal/vfs/osvfs"
+	"github.com/Forge-AI/sand-typescript-go/public/api"
+	"github.com/Forge-AI/sand-typescript-go/public/bundled"
+	"github.com/Forge-AI/sand-typescript-go/public/core"
+	"github.com/Forge-AI/sand-typescript-go/public/tspath"
+	"github.com/Forge-AI/sand-typescript-go/public/vfs/osvfs"
 )
 
 type apiFlags struct {

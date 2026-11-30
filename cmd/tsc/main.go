@@ -5,10 +5,10 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/microsoft/TypeScript/tsc/internal/core"
-	"github.com/microsoft/TypeScript/tsc/internal/execute"
-	"github.com/microsoft/TypeScript/tsc/internal/osutil"
-	"github.com/microsoft/TypeScript/tsc/internal/pprof"
+	"github.com/Forge-AI/sand-typescript-go/public/core"
+	"github.com/Forge-AI/sand-typescript-go/public/execute"
+	"github.com/Forge-AI/sand-typescript-go/public/osutil"
+	"github.com/Forge-AI/sand-typescript-go/public/pprof"
 )
 
 func main() {

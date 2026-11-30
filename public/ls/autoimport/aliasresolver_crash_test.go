@@ -1,0 +1,80 @@
+package autoimport
+
+import (
+	"context"
+	"testing"
+
+	"github.com/Forge-AI/sand-typescript-go/public/ast"
+	"github.com/Forge-AI/sand-typescript-go/public/binder"
+	"github.com/Forge-AI/sand-typescript-go/public/checker"
+	"github.com/Forge-AI/sand-typescript-go/public/compiler"
+	"github.com/Forge-AI/sand-typescript-go/public/core"
+	"github.com/Forge-AI/sand-typescript-go/public/module"
+	"github.com/Forge-AI/sand-typescript-go/public/packagejson"
+	"github.com/Forge-AI/sand-typescript-go/public/parser"
+	"github.com/Forge-AI/sand-typescript-go/public/tspath"
+	"github.com/Forge-AI/sand-typescript-go/public/vfs"
+	"github.com/Forge-AI/sand-typescript-go/public/vfs/vfstest"
+)
+
+type fakeCloneHost struct {
+	fs vfs.FS
+}
+
+func (h *fakeCloneHost) FS() vfs.FS { return h.fs }
+func (h *fakeCloneHost) GetDefaultProject(path tspath.PathKey) (ProjectID, *compiler.Program) {
+	return nil, nil
+}
+
+func (h *fakeCloneHost) GetProgramForProject(projectID ProjectID) *compiler.Program {
+	return nil
+}
+
+func (h *fakeCloneHost) GetPackageJson(fileName tspath.RootedFilePath) *packagejson.InfoCacheEntry {
+	return nil
+}
+
+func (h *fakeCloneHost) GetSourceFile(fileName tspath.RootedFilePath, path tspath.PathKey) *ast.SourceFile {
+	return nil
+}
+func (h *fakeCloneHost) Dispose() {}
+
+var _ RegistryCloneHost = (*fakeCloneHost)(nil)
+
+// Regression test for microsoft/typescript-go#4322.
+//
+// During auto-import export extraction, the checker is built on top of an
+// aliasResolver standing in for a real program. This file has a type error, and
+// extracting exports should still complete without crashing.
+func TestAliasResolverGetDiagnosticsDoesNotPanic(t *testing.T) {
+	t.Parallel()
+
+	const fileName = "/pkg/index.ts"
+	text := "declare function f(arg: { a: string }): () => void;\nexport const x = f({ a: 1 });\n"
+
+	fs := vfstest.FromMap(map[string]string{fileName: text}, tspath.CaseSensitive /*caseSensitivity*/)
+	host := &fakeCloneHost{fs: fs}
+
+	sourceFile := parser.ParseSourceFile(ast.SourceFileParseOptions{
+		FileName: fileName,
+		PathKey:  tspath.PathKey(fileName),
+	}, text, core.ScriptKindTS)
+	binder.BindSourceFile(sourceFile)
+
+	resolver := module.NewResolver(module.ResolverOptions{
+		Host:            &resolutionHost{fs: host.FS(), currentDirectory: "/"},
+		CompilerOptions: core.EmptyCompilerOptions,
+	})
+	r := newAliasResolver(
+		[]*ast.SourceFile{sourceFile},
+		nil,
+		host,
+		resolver,
+		func(ast.HasFileName, string) {},
+	)
+
+	ch, _ := checker.NewChecker(r, nil)
+
+	// Type-checking this file's diagnostics must not panic.
+	ch.GetDiagnostics(context.Background(), sourceFile)
+}

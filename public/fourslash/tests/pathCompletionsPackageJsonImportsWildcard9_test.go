@@ -1,0 +1,46 @@
+package fourslash_test
+
+import (
+	"testing"
+
+	"github.com/Forge-AI/sand-typescript-go/public/fourslash"
+	. "github.com/Forge-AI/sand-typescript-go/public/fourslash/tests/util"
+	"github.com/Forge-AI/sand-typescript-go/public/lsp/lsproto"
+	"github.com/Forge-AI/sand-typescript-go/public/testutil"
+)
+
+func TestPathCompletionsPackageJsonImportsWildcard9(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `// @module: node18
+// @allowJs: true
+// @Filename: /package.json
+{
+  "name": "foo",
+  "imports": {
+    "#*": "./dist/*.js"
+  }
+}
+// @Filename: /dist/blah.js
+export const blah = 0;
+// @Filename: /index.mts
+import { } from "/**/";`
+	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
+	defer done()
+	f.VerifyCompletions(t, "", &fourslash.CompletionsExpectedList{
+		IsIncomplete: false,
+		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
+			CommitCharacters: &[]string{},
+			EditRange:        Ignored,
+		},
+		Items: &fourslash.CompletionsExpectedItems{
+			Exact: []fourslash.CompletionsExpectedItem{
+				&lsproto.CompletionItem{
+					Label:  "#blah",
+					Kind:   new(lsproto.CompletionItemKindFile),
+					Detail: new("#blah.js"),
+				},
+			},
+		},
+	})
+}

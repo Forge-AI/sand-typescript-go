@@ -1,4 +1,4 @@
-module github.com/microsoft/TypeScript/tsc
+module github.com/Forge-AI/sand-typescript-go
 
 go 1.27
 
