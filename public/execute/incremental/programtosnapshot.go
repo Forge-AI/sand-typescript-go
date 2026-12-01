@@ -204,7 +204,7 @@ func (t *toProgramSnapshot) invalidateGlobalScope() {
 	t.snapshot.buildInfoEmitPending.Store(true)
 	for _, file := range t.program.GetSourceFiles() {
 		if !t.program.IsSourceFileDefaultLibrary(file.PathKey()) {
-			t.snapshot.addFileToChangeSet(file.PathKey())
+			t.invalidateFile(file.PathKey())
 		} else if !t.program.SkipTypeChecking(file, true) {
 			t.snapshot.semanticDiagnosticsPerFile.Delete(file.PathKey())
 		}
@@ -216,9 +216,27 @@ func (t *toProgramSnapshot) handleGlobalFileOrderChange() {
 		return
 	}
 	for _, file := range t.program.GetSourceFiles() {
-		t.snapshot.addFileToChangeSet(file.PathKey())
+		t.invalidateFile(file.PathKey())
 		t.snapshot.semanticDiagnosticsPerFile.Delete(file.PathKey())
 		t.snapshot.emitDiagnosticsPerFile.Delete(file.PathKey())
+	}
+}
+
+// invalidateFile marks a file affected by a change in other files as changed, so that its
+// diagnostics are recomputed and it is emitted again.
+func (t *toProgramSnapshot) invalidateFile(filePath tspath.PathKey) {
+	if !t.snapshot.usesVersionSignaturesForInvalidatedFiles() || t.snapshot.changedFilesSet.Has(filePath) {
+		t.snapshot.addFileToChangeSet(filePath)
+		return
+	}
+	// Do what handling it as a changed file would, but take its version as signature instead of
+	// computing its declaration output. A later edit of the file then compares its declaration
+	// signature against the version, and conservatively treats its shape as changed.
+	t.snapshot.buildInfoEmitPending.Store(true)
+	t.snapshot.semanticDiagnosticsPerFile.Delete(filePath)
+	t.snapshot.addFileToAffectedFilesPendingEmit(filePath, GetFileEmitKind(t.snapshot.options))
+	if info, ok := t.snapshot.fileInfos.Load(filePath); ok {
+		info.signature = info.version
 	}
 }
 
