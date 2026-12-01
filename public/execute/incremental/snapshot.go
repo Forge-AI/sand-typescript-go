@@ -359,6 +359,14 @@ func (s *snapshot) addFileToChangeSet(filePath tspath.PathKey) {
 	s.buildInfoEmitPending.Store(true)
 }
 
+// usesVersionSignaturesForInvalidatedFiles reports whether files whose semantic diagnostics are
+// invalidated because of changes in other files can take their version as signature instead of
+// computing their declaration output. Without emit and incremental state, signatures are never
+// emitted or persisted, and only serve to detect shape changes of later edits.
+func (s *snapshot) usesVersionSignaturesForInvalidatedFiles() bool {
+	return s.options.NoEmit.IsTrue() && !s.options.IsIncremental()
+}
+
 func (s *snapshot) addFileToAffectedFilesPendingEmit(filePath tspath.PathKey, emitKind FileEmitKind) {
 	existingKind, _ := s.affectedFilesPendingEmit.Load(filePath)
 	s.affectedFilesPendingEmit.Store(filePath, existingKind|emitKind)

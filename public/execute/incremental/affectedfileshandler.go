@@ -18,7 +18,7 @@ import (
 type dtsMayChange map[tspath.PathKey]FileEmitKind
 
 func (c dtsMayChange) addFileToAffectedFilesPendingEmit(filePath tspath.PathKey, emitKind FileEmitKind) {
-	c[filePath] = emitKind
+	c[filePath] |= emitKind
 }
 
 type updatedSignature struct {
@@ -42,6 +42,18 @@ func (h *affectedFilesHandler) getDtsMayChange(affectedFilePath tspath.PathKey, 
 	result := dtsMayChange(map[tspath.PathKey]FileEmitKind{affectedFilePath: affectedFileEmitKind})
 	h.dtsMayChange = append(h.dtsMayChange, result)
 	return result
+}
+
+// skipsReferencingFileSignatures reports whether files referencing a file whose signature changed are
+// invalidated together with all of their transitive referencers, without computing their signatures.
+// The 2+-hop referencers are invalidated regardless of signatures, so computing the signatures of
+// direct referencers only matters for emit, and for assumeChangesOnlyAffectDirectDependencies,
+// which uses them to bound the invalidation.
+func (h *affectedFilesHandler) skipsReferencingFileSignatures() bool {
+	options := h.program.snapshot.options
+	return h.program.snapshot.usesVersionSignaturesForInvalidatedFiles() &&
+		!options.IsolatedModules.IsTrue() &&
+		!options.AssumeChangesOnlyAffectDirectDependencies.IsTrue()
 }
 
 func (h *affectedFilesHandler) isChangedSignature(path tspath.PathKey) bool {
@@ -130,7 +142,7 @@ func (h *affectedFilesHandler) collectFilesAffectedBy(path tspath.PathKey, wg co
 	}
 
 	result.Add(file)
-	if h.program.snapshot.options.IsolatedModules.IsTrue() {
+	if h.program.snapshot.options.IsolatedModules.IsTrue() || h.skipsReferencingFileSignatures() {
 		return
 	}
 
@@ -190,7 +202,7 @@ func (h *affectedFilesHandler) handleDtsMayChangeOfAffectedFile(dtsMayChange dts
 		// When a change affects the global scope, all files are considered to be affected without updating their signature
 		// That means when affected file is handled, its signature can be out of date
 		// To avoid this, ensure that we update the signature for any affected file in this scenario.
-		h.updateShapeSignature(affectedFile, false)
+		h.updateShapeSignature(affectedFile, h.program.snapshot.usesVersionSignaturesForInvalidatedFiles())
 		return
 	}
 
@@ -256,6 +268,21 @@ func (h *affectedFilesHandler) handleDtsMayChangeOfAffectedFile(dtsMayChange dts
 	}
 	if done != nil {
 		done()
+	}
+
+	if h.skipsReferencingFileSignatures() {
+		// Files referencing the changed file were not collected as affected files,
+		// so give them the same pending emit and handle them along with their references.
+		emitKind := GetFileEmitKind(h.program.snapshot.options)
+		for fileReferencingChangedFile := range h.program.snapshot.referencedMap.getReferencedBy(affectedFile.PathKey()) {
+			dtsMayChange.addFileToAffectedFilesPendingEmit(fileReferencingChangedFile, emitKind)
+		}
+		for fileReferencingChangedFile := range h.program.snapshot.referencedMap.getReferencedBy(affectedFile.PathKey()) {
+			if h.handleDtsMayChangeOfFileAndReferences(dtsMayChange, fileReferencingChangedFile, invalidateJsFiles) {
+				return
+			}
+		}
+		return
 	}
 
 	// Go through files that reference affected file and handle dts emit and semantic diagnostics for them and their references
