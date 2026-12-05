@@ -11,9 +11,9 @@ import (
 	"runtime/debug"
 	"unsafe"
 
-	"github.com/microsoft/TypeScript/tsc/internal/api"
-	"github.com/microsoft/TypeScript/tsc/internal/api/wasmreactor"
-	"github.com/microsoft/TypeScript/tsc/internal/json"
+	"github.com/Forge-AI/sand-typescript-go/public/api"
+	"github.com/Forge-AI/sand-typescript-go/public/api/wasmreactor"
+	"github.com/Forge-AI/sand-typescript-go/public/json"
 )
 
 // Statuses returned by exports. receive_message otherwise returns the

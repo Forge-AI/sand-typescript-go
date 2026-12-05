@@ -1,0 +1,20 @@
+package fourslash_test
+
+import (
+	"testing"
+
+	"github.com/Forge-AI/sand-typescript-go/public/fourslash"
+	"github.com/Forge-AI/sand-typescript-go/public/testutil"
+)
+
+func TestSmartSelection_functionParams2(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `function f(
+  a,
+  /**/b
+) {}`
+	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
+	defer done()
+	f.VerifyBaselineSelectionRanges(t)
+}

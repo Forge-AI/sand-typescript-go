@@ -20,11 +20,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/microsoft/TypeScript/tsc/internal/execute"
-	"github.com/microsoft/TypeScript/tsc/internal/json"
-	"github.com/microsoft/TypeScript/tsc/internal/osutil"
-	"github.com/microsoft/TypeScript/tsc/internal/tspath"
-	"github.com/microsoft/TypeScript/tsc/internal/vfs"
+	"github.com/Forge-AI/sand-typescript-go/public/execute"
+	"github.com/Forge-AI/sand-typescript-go/public/json"
+	"github.com/Forge-AI/sand-typescript-go/public/osutil"
+	"github.com/Forge-AI/sand-typescript-go/public/tspath"
+	"github.com/Forge-AI/sand-typescript-go/public/vfs"
 	"gotest.tools/v3/assert"
 )
 

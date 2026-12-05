@@ -1,0 +1,20 @@
+package fourslash_test
+
+import (
+	"testing"
+
+	"github.com/Forge-AI/sand-typescript-go/public/fourslash"
+	"github.com/Forge-AI/sand-typescript-go/public/testutil"
+)
+
+func TestAsConstRefsNoErrors1(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `class Tex {
+    type = 'Text' as /**/const;
+}`
+	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
+	defer done()
+	f.VerifyBaselineGoToDefinition(t, true, "")
+	f.VerifyNoErrors(t)
+}
