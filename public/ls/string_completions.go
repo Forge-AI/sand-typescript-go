@@ -21,7 +21,6 @@ import (
 	"github.com/Forge-AI/sand-typescript-go/public/module"
 	"github.com/Forge-AI/sand-typescript-go/public/modulespecifiers"
 	"github.com/Forge-AI/sand-typescript-go/public/packagejson"
-	"github.com/Forge-AI/sand-typescript-go/public/printer"
 	"github.com/Forge-AI/sand-typescript-go/public/scanner"
 	"github.com/Forge-AI/sand-typescript-go/public/stringutil"
 	"github.com/Forge-AI/sand-typescript-go/public/tsoptions"
@@ -149,7 +148,7 @@ func (l *LanguageService) convertStringLiteralCompletions(
 		}
 	case completion.fromTypes != nil:
 		completion := completion.fromTypes
-		quoteChar := stringCompletionQuoteChar(contextToken)
+		quoteChar := lsutil.QuoteCharOfLiteral(contextToken)
 		isJsxAttribute := ast.IsJsxAttribute(contextToken.Parent)
 		items := core.MapNonNil(completion.types, func(t *checker.StringLiteralType) *CompletionItem {
 			value := t.AsLiteralType().Value().(string)
@@ -158,7 +157,7 @@ func (l *LanguageService) convertStringLiteralCompletions(
 			filterText := ""
 			replacementSpan := l.getReplacementRangeForContextToken(file, contextToken, position)
 			if !isJsxAttribute {
-				name = printer.EscapeString(value, quoteChar)
+				name = lsutil.EscapeString(value, quoteChar)
 			} else if !jsxAttributeStringCanContain(value, byte(quoteChar)) {
 				// JSX attribute strings have no escape sequences, so replace the
 				// string with an expression container holding the value.
@@ -240,11 +239,7 @@ func jsxAttributeStringCanContain(value string, quoteChar byte) bool {
 }
 
 func jsxExpressionContainerText(file *ast.SourceFile, preferences lsutil.UserPreferences, value string) string {
-	quoteChar := printer.QuoteCharDoubleQuote
-	if lsutil.GetQuotePreference(file, preferences) == lsutil.QuotePreferenceSingle {
-		quoteChar = printer.QuoteCharSingleQuote
-	}
-	return "{" + string(quoteChar) + printer.EscapeString(value, quoteChar) + string(quoteChar) + "}"
+	return "{" + lsutil.QuoteString(value, lsutil.GetQuotePreference(file, preferences).QuoteChar()) + "}"
 }
 
 func jsxAttributeInitializerText(file *ast.SourceFile, preferences lsutil.UserPreferences, value string) string {
@@ -258,16 +253,6 @@ func jsxAttributeInitializerText(file *ast.SourceFile, preferences lsutil.UserPr
 		}
 	}
 	return jsxExpressionContainerText(file, preferences, value)
-}
-
-func stringCompletionQuoteChar(contextToken *ast.StringLiteralLike) printer.QuoteChar {
-	if contextToken.Kind == ast.KindNoSubstitutionTemplateLiteral {
-		return printer.QuoteCharBacktick
-	}
-	if contextToken.AsStringLiteral().TokenFlags&ast.TokenFlagsSingleQuote != 0 {
-		return printer.QuoteCharSingleQuote
-	}
-	return printer.QuoteCharDoubleQuote
 }
 
 func (l *LanguageService) convertPathCompletions(
@@ -289,7 +274,7 @@ func (l *LanguageService) convertPathCompletions(
 		}
 		insertText := ""
 		if contextToken != nil {
-			escaped := printer.EscapeString(pathCompletion.name, stringCompletionQuoteChar(contextToken))
+			escaped := lsutil.EscapeString(pathCompletion.name, lsutil.QuoteCharOfLiteral(contextToken))
 			if escaped != pathCompletion.name {
 				insertText = escaped
 			}
