@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/microsoft/TypeScript/tsc/internal/tspath"
+	"github.com/Forge-AI/sand-typescript-go/public/tspath"
 )
 
 const maxStdinPollDelay = 50 * time.Millisecond
