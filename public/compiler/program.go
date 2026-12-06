@@ -488,6 +488,21 @@ func (p *Program) GetCheckerPool() CheckerPool {
 	return p.checkerPool
 }
 
+// ResetCheckerPool drops the checkers of the built-in checker pool, releasing their
+// memory; later requests create fresh checkers, with the same checker for each file
+// as before. This also recovers a program whose checkers were canceled, which would
+// otherwise panic on reuse. It has no effect when ProgramFactories.CreateCheckerPool
+// was provided.
+//
+// The caller must have exclusive access to the program: no checker obtained from it
+// may be in use concurrently or used afterward. With tracing enabled, the dropped
+// checkers stay reachable from their type tracers until tracing stops.
+func (p *Program) ResetCheckerPool() {
+	if p.compilerCheckerPool != nil {
+		p.compilerCheckerPool.reset()
+	}
+}
+
 func (p *Program) canReplaceFileInProgram(file1 *ast.SourceFile, file2 *ast.SourceFile) bool {
 	return file2 != nil &&
 		file1.ParseOptions() == file2.ParseOptions() &&

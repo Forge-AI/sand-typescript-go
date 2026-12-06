@@ -33,7 +33,10 @@ type checkerPool struct {
 	checkers           []*checker.Checker
 	locks              []*sync.Mutex
 	fileAssociations   map[*ast.SourceFile]*checker.Checker
-	associations       []int // from ProgramFactories.AssignCheckers, if set
+	// associations is the checker index of each program file: from
+	// ProgramFactories.AssignCheckers if set, otherwise computed when the
+	// checkers are first created and kept across reset.
+	associations []int
 }
 
 var _ CheckerPool = (*checkerPool)(nil)
@@ -431,11 +434,23 @@ func (p *checkerPool) createCheckers() {
 			fileOrder := getCheckerAssociationOrder(fileWeights, isDeclarationFile, policy.prioritizeSourceFiles)
 			associations = getCheckerAssociationsInOrder(fileWeights, adjacentFiles, fileOrder, checkerCount, policy.balancePenaltyMultiplier)
 		}
+		p.associations = associations
 		p.fileAssociations = make(map[*ast.SourceFile]*checker.Checker, len(p.program.files))
 		for i, file := range p.program.files {
 			p.fileAssociations[file] = p.checkers[associations[i]]
 		}
 	})
+}
+
+// reset drops every checker so that the next use of the pool creates fresh ones.
+// The checker count and the checker index of each file are kept. The caller must
+// ensure that no checker of the pool is in use, including through the unlocked
+// accessors, and that none is used afterward.
+func (p *checkerPool) reset() {
+	clear(p.checkers)
+	clear(p.locks)
+	p.fileAssociations = nil
+	p.createCheckersOnce = sync.Once{}
 }
 
 // getImportAdjacency returns an undirected import graph represented by file
